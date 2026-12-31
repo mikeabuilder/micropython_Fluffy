@@ -1,0 +1,47 @@
+{
+    // Name shown in the Remote-Containers status bar.
+    "name": "lvgl_micropython - ESP32-S3 Waveshare 7B",
+
+    // Build the image from the Dockerfile next to this file.
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+
+    // Run as the non-root devcontainer user (added to `dialout` in the Dockerfile).
+    "remoteUser": "vscode",
+
+    // -------------------------------------------------------------------------
+    // USB serial passthrough, so esptool / mpremote work from inside the
+    // container (Linux host or WSL2 with usbipd). Adjust the device node if it
+    // differs on your host (e.g. /dev/ttyUSB0 or a /dev/serial/by-id/... path).
+    //
+    // If your host `dialout` GID does not match the container's, replace the
+    // runArgs entry below with:
+    //     "--privileged"
+    // as a fallback (grants full device access, at the cost of isolation).
+    // -------------------------------------------------------------------------
+    "runArgs": [
+        "--device=/dev/ttyACM0"
+    ],
+
+    // Extensions:
+    //   ms-python.python         -> Python language support
+    //   ms-python.vscode-pylance -> fast IntelliSense / type checking
+    //   ms-vscode.cpptools       -> C/C++ (ESP-IDF / MicroPython sources)
+    //   paulober.pico-w-go       -> MicroPico serial/REPL integration
+    "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-vscode.cpptools",
+        "paulober.pico-w-go"
+    ],
+
+    // Friendly hint once the container is created.
+    "postCreateCommand": "echo 'Container ready: use the Build Firmware task, then Erase & Flash Firmware.'",
+
+    "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "python.defaultInterpreterPath": "/usr/bin/python3"
+    }
+}

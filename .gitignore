@@ -1,0 +1,15 @@
+# --- lvgl_micropython clone (created by scripts/setup_and_build.sh) ----------
+/lvgl_micropython/
+
+# --- Python caches -----------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# --- Editor / OS noise -------------------------------------------------------
+.vscode/*.log
+.DS_Store
+Thumbs.db
+
+# --- Stray firmware images ---------------------------------------------------
+*.bin

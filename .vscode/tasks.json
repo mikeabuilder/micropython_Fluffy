@@ -1,0 +1,71 @@
+{
+    // -------------------------------------------------------------------------
+    // Build / flash / deploy tasks for the Waveshare ESP32-S3-Touch-LCD-7B.
+    // The build + flash + mpremote commands are written for bash (the
+    // devcontainer / Linux / WSL2 workflow). On native Windows use
+    // scripts/flash.ps1 for flashing.
+    // -------------------------------------------------------------------------
+    "version": "2.0.0",
+
+    // Prompted once and re-used by the flash / upload / REPL tasks.
+    "inputs": [
+        {
+            "id": "serialPort",
+            "type": "promptString",
+            "description": "Serial port of the ESP32-S3 (e.g. /dev/ttyACM0, /dev/ttyUSB0 or COM5)",
+            "default": "/dev/ttyACM0"
+        }
+    ],
+
+    "tasks": [
+        {
+            // Clone (first run) and compile the firmware.
+            "label": "Build Firmware",
+            "type": "shell",
+            "command": "bash",
+            "args": ["scripts/setup_and_build.sh"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "detail": "Clone lvgl_micropython (first run) and build the firmware for the ESP32-S3-Touch-LCD-7B."
+        },
+        {
+            // erase_flash + write_flash the merged .bin onto the board.
+            "label": "Erase & Flash Firmware",
+            "type": "shell",
+            "command": "bash",
+            "args": ["scripts/flash.sh", "${input:serialPort}"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "detail": "Erase the flash and write the compiled firmware to the board via esptool."
+        },
+        {
+            // Copy every src/*.py to the board, then soft reset.
+            "label": "Upload src/ to Board & Soft Reset",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "-c",
+                "for f in src/*.py; do echo \"Uploading $f\"; mpremote connect '${input:serialPort}' fs cp \"$f\" \":$(basename \"$f\")\" || exit 1; done && mpremote connect '${input:serialPort}' soft-reset"
+            ],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "detail": "Upload all Python files in src/ to the board filesystem with mpremote, then soft reset."
+        },
+        {
+            // Open an interactive MicroPython REPL (Ctrl-] to exit).
+            "label": "Open Serial REPL",
+            "type": "shell",
+            "command": "mpremote",
+            "args": ["connect", "${input:serialPort}", "repl"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "detail": "Open an interactive MicroPython REPL on the board."
+        }
+    ]
+}
